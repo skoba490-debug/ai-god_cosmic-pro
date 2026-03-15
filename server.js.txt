@@ -1,0 +1,66 @@
+import express from "express";
+import fetch from "node-fetch";
+import path from "path";
+
+const app = express();
+app.use(express.json());
+app.use(express.static("public"));
+
+// 🔐 ВСТАВЬ СВОЙ API-KEY
+const OPENAI_API_KEY = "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";
+
+// ---------- GPT CHAT ----------
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { message, lang } = req.body;
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: "Ты умный AI GOD COSMIC, отвечай детально и понятно." },
+          { role: "user", content: message }
+        ]
+      })
+    });
+    const data = await r.json();
+    res.json({ reply: data.choices[0].message.content });
+  } catch (e) {
+    res.status(500).json({ error: "GPT error" });
+  }
+});
+
+// ---------- IMAGE GENERATION ----------
+app.post("/image", async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    const r = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({ prompt, n: 1, size: "512x512" })
+    });
+    const data = await r.json();
+    res.json({ url: data.data[0].url });
+  } catch (e) {
+    res.status(500).json({ error: "Image generation error" });
+  }
+});
+
+// ---------- VIDEO / MUSIC PLACEHOLDER ----------
+app.post("/video", async (req, res) => {
+  // Тут можно интегрировать OpenAI Sora или другие видео API
+  res.json({ url: "https://via.placeholder.com/640x360.png?text=Video+Demo" });
+});
+app.post("/music", async (req, res) => {
+  // Тут можно интегрировать Suno или другие музыкальные API
+  res.json({ url: "https://via.placeholder.com/200x50.png?text=Music+Demo" });
+});
+
+app.listen(3000, () => console.log("🔥 AI GOD COSMIC запущен на Render"));
